@@ -1,13 +1,21 @@
-# Slendium/Localization
+# Localization abstractions
 
-A framework-agnostic PHP library for localization. Includes:
+![No AI](https://custom-icon-badges.demolab.com/badge/No%20AI-2f2f2f?logo=non-ai&logoColor=white&logoSize=auto)
+![PHP Version](https://img.shields.io/badge/PHP-%E2%89%A58.6-4f5b93)
+![Packagist Version](https://img.shields.io/packagist/v/slendium/localization)
+![Packagist License](https://img.shields.io/packagist/l/slendium/localization)
+![Packagist Downloads](https://img.shields.io/packagist/dt/slendium/localization)
+
+Provides framework-agnostic localization abstractions in PHP.
+Features:
 
 * PHPDocs with type hints for static analyzers
 * Works with PHP-native standards ([RFC 4646, CLDR](https://www.php.net/manual/en/class.locale.php))
+* Default implementations, including `DateTime` and money types
 
 ## Installation
 
-Requires **PHP >= 8.4**. Simply run `composer install slendium/localization` to add it to your project.
+Run `composer require slendium/localization` to add it to your project.
 
 ## Example
 
@@ -50,11 +58,8 @@ translated equivalents at a later stage.
 
 ## Motivation
 
-There are different ways of doing localization in PHP (array dictionaries, [gettext](https://www.php.net/manual/en/book.gettext.php),
-framework-specific implementations, etc.). Sometimes end-users can enter their own translations on a
-per-object basis - for example, using a database table. Code that is responsible for producing a
-locale-specific output (such as an HTML page, a JSON object, a PDF, an e-mail, etc.), or other libraries
-that want to work with localizable objects, should not need to know about the underlying dictionary
-implementation of such objects.
-
-Pluralization is not part of this library, for now.
+To provide abstractions that cover the various ways ways of doing localization in PHP (array dictionaries,
+[gettext](https://www.php.net/manual/en/book.gettext.php), framework-specific implementations, per-object
+dictionaries in database entities, etc.).
+Code that is responsible for composing a locale-specific output (HTML, JSON, PDF, e-mail, etc.) should
+not need to know about these underlying mechanisms.

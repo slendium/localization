@@ -2,15 +2,24 @@
 
 namespace Slendium\LocalizationTests\Base;
 
-use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 
 use Slendium\Localization\Base\Locale;
 use Slendium\LocalizationTests\StringableObject;
 
+/**
+ * @internal
+ * @author C. Fahner
+ * @copyright Slendium 2025-2026
+ */
+#[CoversClass(Locale::class)]
 final class LocaleTest extends TestCase {
 
-	public function test_fromMixed_shouldReturnSameInstance(): void {
+	#[Test]
+	public function fromMixed_shouldReturnSameInstance(): void {
 		$locale = Locale::defaultLocale();
 
 		$result = Locale::fromMixed($locale);
@@ -18,29 +27,34 @@ final class LocaleTest extends TestCase {
 		$this->assertSame($locale, $result);
 	}
 
-	public function test_fromMixed_shouldParse_whenStringGiven(): void {
+	#[Test]
+	public function fromMixed_shouldParse_whenStringGiven(): void {
 		$expectedLanguage = 'en';
 		$expectedRegion = 'US';
 		$locale = "{$expectedLanguage}_{$expectedRegion}";
 
 		$result = Locale::fromMixed($locale);
 
+		$this->assertNotNull($result);
 		$this->assertSame($expectedLanguage, $result->language);
 		$this->assertSame($expectedRegion, $result->region);
 	}
 
-	public function test_fromMixed_shouldParse_whenStringableGiven(): void {
+	#[Test]
+	public function fromMixed_shouldParse_whenStringableGiven(): void {
 		$expectedLanguage = 'nl';
 		$expectedRegion = 'BE';
 		$locale = "{$expectedLanguage}_{$expectedRegion}";
 
 		$result = Locale::fromMixed(new StringableObject($locale));
 
+		$this->assertNotNull($result);
 		$this->assertSame($expectedLanguage, $result->language);
 		$this->assertSame($expectedRegion, $result->region);
 	}
 
-	public function test_fromMixed_shouldReturnNull_whenInvalidStringGiven(): void {
+	#[Test]
+	public function fromMixed_shouldReturnNull_whenInvalidStringGiven(): void {
 		$result = Locale::fromMixed('_US');
 
 		$this->assertNull($result);

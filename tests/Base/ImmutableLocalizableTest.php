@@ -4,8 +4,10 @@ namespace Slendium\LocalizationTests;
 
 use Throwable;
 
-use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 
 use Slendium\Localization\Base\ImmutableLocalizable;
 use Slendium\Localization\Base\Locale;
@@ -16,9 +18,10 @@ use Slendium\Localization\Base\LocaleList;
  * @author C. Fahner
  * @copyright Slendium 2025-2026
  */
+#[CoversClass(ImmutableLocalizable::class)]
 final class ImmutableLocalizableTest extends TestCase {
 
-	public static function getOffsetCases(): iterable {
+	public static function getOffsetCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		$sut = ImmutableLocalizable::fromMap([ 'nl' => 1 ]);
 		yield [ $sut, new Locale('nl'), 1 ];
 		yield [ $sut, new Locale('en'), null ];
@@ -26,33 +29,38 @@ final class ImmutableLocalizableTest extends TestCase {
 		yield [ $sut, new LocaleList([ new Locale('uk'), new Locale('ru') ]), null ];
 	}
 
-	#[DataProvider('getOffsetCases')]
-	public function test_offsetIsset(ImmutableLocalizable $sut, $offset, $expected): void {
+	/** @param ImmutableLocalizable<mixed> $sut */
+	#[Test, DataProvider('getOffsetCases')]
+	public function offsetExists_shouldReturnExpectedResult(ImmutableLocalizable $sut, Locale|LocaleList $offset, mixed $expected): void {
 		$this->assertSame($expected !== null, isset($sut[$offset]));
 	}
 
-	#[DataProvider('getOffsetCases')]
-	public function test_offsetGet(ImmutableLocalizable $sut, $offset, $expected): void {
+	/** @param ImmutableLocalizable<mixed> $sut */
+	#[Test, DataProvider('getOffsetCases')]
+	public function offsetGet_shouldReturnExpectedResult(ImmutableLocalizable $sut, Locale|LocaleList $offset, mixed $expected): void {
 		$this->assertSame($expected, $sut[$offset]);
 	}
 
-	public function test_offsetSet_shouldThrow(): void {
-		$sut = new ImmutableLocalizable([ ]);
+	#[Test]
+	public function offsetSet_shouldThrow(): void {
+		$sut = ImmutableLocalizable::fromMap([ 'nl' => 3 ]);
 
 		$this->expectException(Throwable::class);
 
 		$sut[new Locale('fy')] = 1;
 	}
 
-	public function test_offsetUnset_shouldThrow(): void {
-		$sut = new ImmutableLocalizable([ ]);
+	#[Test]
+	public function offsetUnset_shouldThrow(): void {
+		$sut = ImmutableLocalizable::fromMap([ 'nl' => 3 ]);
 
 		$this->expectException(Throwable::class);
 
 		$sut[new Locale('fy')] = 1;
 	}
 
-	public function test_getIterator_shouldMatchConstructorIterable(): void {
+	#[Test]
+	public function getIterator_shouldMatchConstructorIterable(): void {
 		// Arrange
 		$locale1 = new Locale('nl');
 		$locale2 = new Locale('en');
@@ -69,7 +77,8 @@ final class ImmutableLocalizableTest extends TestCase {
 		$this->assertSame(2, $iterations);
 	}
 
-	public function test_withFallback_shouldCreateNewLocalizableWithGivenFallback(): void {
+	#[Test]
+	public function withFallback_shouldCreateNewLocalizableWithGivenFallback(): void {
 		$sut = new ImmutableLocalizable([ ]);
 
 		$result = $sut->withFallback(1);
@@ -79,6 +88,7 @@ final class ImmutableLocalizableTest extends TestCase {
 		$this->assertNotSame($sut, $result);
 	}
 
+	/** @return iterable<Locale, mixed> */
 	private function createLocaleIterable(Locale $loc1, mixed $val1, Locale $loc2, mixed $val2): iterable {
 		yield $loc1 => $val1;
 		yield $loc2 => $val2;

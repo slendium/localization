@@ -4,8 +4,10 @@ namespace Slendium\LocalizationTests;
 
 use Throwable;
 
-use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
 use Slendium\Localization\Base\LazyLocalizable;
 use Slendium\Localization\Base\Locale;
@@ -16,9 +18,10 @@ use Slendium\Localization\Base\LocaleList;
  * @author C. Fahner
  * @copyright Slendium 2025-2026
  */
+#[CoversClass(LazyLocalizable::class)]
 final class LazyLocalizableTest extends TestCase {
 
-	public static function getOffsetCases(): iterable {
+	public static function getOffsetCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		$sut = LazyLocalizable::create((function () { yield new Locale('nl') => 1; })());
 		yield [ $sut, new Locale('nl'), 1 ];
 		yield [ $sut, new Locale('en'), null ];
@@ -26,37 +29,42 @@ final class LazyLocalizableTest extends TestCase {
 		yield [ $sut, new LocaleList([ new Locale('uk'), new Locale('ru') ]), null ];
 	}
 
-	#[DataProvider('getOffsetCases')]
-	public function test_offsetIsset(LazyLocalizable $sut, $offset, $expected): void {
+	/** @param LazyLocalizable<mixed> $sut */
+	#[Test, DataProvider('getOffsetCases')]
+	public function offsetExists_shouldReturnExpectedResult(LazyLocalizable $sut, Locale|LocaleList $offset, mixed $expected): void {
 		$this->assertSame($expected !== null, isset($sut[$offset]));
 	}
 
-	#[DataProvider('getOffsetCases')]
-	public function test_offsetGet(LazyLocalizable $sut, $offset, $expected): void {
+	/** @param LazyLocalizable<mixed> $sut */
+	#[Test, DataProvider('getOffsetCases')]
+	public function offsetGet_shouldReturnExpectedResult(LazyLocalizable $sut, Locale|LocaleList $offset, mixed $expected): void {
 		$this->assertSame($expected, $sut[$offset]);
 	}
 
-	public function test_offsetSet_shouldThrow(): void {
-		$sut = new LazyLocalizable((function () { return; yield null; })());
+	#[Test]
+	public function offsetSet_shouldThrow(): void {
+		$sut = new LazyLocalizable(self::createEmptyIterable());
 
 		$this->expectException(Throwable::class);
 
 		$sut[new Locale('fy')] = 1;
 	}
 
-	public function test_offsetUnset_shouldThrow(): void {
-		$sut = new LazyLocalizable((function () { return; yield null; })());
+	#[Test]
+	public function offsetUnset_shouldThrow(): void {
+		$sut = new LazyLocalizable(self::createEmptyIterable());
 
 		$this->expectException(Throwable::class);
 
 		$sut[new Locale('fy')] = 1;
 	}
 
-	public function test_getIterator_shouldMatchConstructorIterable(): void {
+	#[Test]
+	public function getIterator_shouldMatchConstructorIterable(): void {
 		// Arrange
 		$locale1 = new Locale('nl');
 		$locale2 = new Locale('en');
-		$sut = new LazyLocalizable($this->createLocaleIterable($locale1, 1, $locale2, 2));
+		$sut = new LazyLocalizable(self::createLocaleIterable($locale1, 1, $locale2, 2));
 
 		// Act
 		$iterations = 0;
@@ -69,7 +77,8 @@ final class LazyLocalizableTest extends TestCase {
 		$this->assertSame(2, $iterations);
 	}
 
-	public function test_withFallback_shouldNotTriggerIteration(): void {
+	#[Test]
+	public function withFallback_shouldNotTriggerIteration(): void {
 		$called = 0;
 		$sut = new LazyLocalizable((function () use (&$called) {
 			$called += 1;
@@ -84,7 +93,8 @@ final class LazyLocalizableTest extends TestCase {
 		$this->assertNotSame($sut, $result);
 	}
 
-	public function test_offsetExists_shouldTriggerIteration(): void {
+	#[Test]
+	public function offsetExists_shouldTriggerIteration(): void {
 		// Arrange
 		$called = 0;
 		$generator = (function () use (&$called): iterable {
@@ -104,7 +114,8 @@ final class LazyLocalizableTest extends TestCase {
 		$this->assertSame(1, $called);
 	}
 
-	public function test_offsetGet_shouldTriggerIteration(): void {
+	#[Test]
+	public function offsetGet_shouldTriggerIteration(): void {
 		// Arrange
 		$called = 0;
 		$generator = (function () use (&$called): iterable {
@@ -124,7 +135,8 @@ final class LazyLocalizableTest extends TestCase {
 		$this->assertSame(1, $called);
 	}
 
-	public function test_getIterator_shouldTriggerIteration(): void {
+	#[Test]
+	public function getIterator_shouldTriggerIteration(): void {
 		// Arrange
 		$called = 0;
 		$generator = (function () use (&$called): iterable {
@@ -144,9 +156,15 @@ final class LazyLocalizableTest extends TestCase {
 		$this->assertSame(1, $called);
 	}
 
-	private function createLocaleIterable(Locale $loc1, mixed $val1, Locale $loc2, mixed $val2): iterable {
+	/** @return iterable<Locale, mixed> */
+	private static function createLocaleIterable(Locale $loc1, mixed $val1, Locale $loc2, mixed $val2): iterable {
 		yield $loc1 => $val1;
 		yield $loc2 => $val2;
+	}
+
+	/** @return iterable<Locale, mixed> */
+	private static function createEmptyIterable(): iterable {
+		return [ ];
 	}
 
 }

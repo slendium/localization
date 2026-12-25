@@ -1,22 +1,20 @@
 {
 	"name": "slendium/localization",
 	"description": "Framework-agnostic interfaces for localization.",
+	"homepage": "https://git.frisiapp.com/slendium/localization",
 	"type": "library",
+	"require": {
+		"php": "^8.6",
+		"ext-intl": "*"
+	},
 	"require-dev": {
-		"phpstan/phpstan": "^2.1",
-		"phpunit/phpunit": "^12.5.8"
+		"phpstan/phpstan": "^2.4",
+		"phpunit/phpunit": "^13"
 	},
 	"license": "MIT",
 	"autoload": { "psr-4": { "Slendium\\Localization\\": "src/" } },
 	"autoload-dev": { "psr-4": { "Slendium\\LocalizationTests\\": "tests/" } },
 	"authors": [
-		{
-			"name": "C. Fahner",
-			"email": "cfahner.git.ixuk9phi@slendium.org"
-		}
-	],
-	"require": {
-		"php": "^8.4",
-		"ext-intl": "*"
-	}
+		{ "name": "C. Fahner", "email": "cfahner.git.ixuk9phi@slendium.org" }
+	]
 }
