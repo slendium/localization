@@ -49,22 +49,16 @@ final class ImmutableLocalizable implements Localizable {
 	 * @since 1.0
 	 * @param iterable<ILocale,T> $values
 	 */
-	public function __construct(
-
-		iterable $values,
-
-		/** @override */
-		public readonly mixed $fallback = null,
-
-	) {
+	public function __construct(iterable $values) {
 		$this->map = new LocaleMap($values);
 	}
 
 	#[Override]
 	public function offsetExists(mixed $offset): bool {
 		if ($offset instanceof ILocale) {
-			$offset = [ $offset ];
+			return isset($this->map[$offset]);
 		}
+
 		foreach ($offset as $locale) {
 			if (isset($this->map[$locale])) {
 				return true;
@@ -76,8 +70,11 @@ final class ImmutableLocalizable implements Localizable {
 	#[Override]
 	public function offsetGet(mixed $offset): mixed {
 		if ($offset instanceof ILocale) {
-			$offset = [ $offset ];
+			return isset($this->map[$offset])
+				? $this->map[$offset]
+				: null;
 		}
+
 		foreach ($offset as $locale) {
 			if (isset($this->map[$locale])) {
 				return $this->map[$locale];
@@ -88,23 +85,17 @@ final class ImmutableLocalizable implements Localizable {
 
 	#[Override]
 	public function offsetSet(mixed $offset, mixed $value): void {
-		throw new LogicException('Cannot modify an immutable localizable');
+		throw new LogicException('Unexpected attempt to modify an immutable localizable');
 	}
 
 	#[Override]
 	public function offsetUnset(mixed $offset): void {
-		throw new LogicException('Cannot modify an immutable localizable');
+		throw new LogicException('Unexpected attempt to modify an immutable localizable');
 	}
 
 	#[Override]
 	public function getIterator(): Iterator {
 		yield from $this->map;
-	}
-
-	/** @return self<T> */
-	#[Override]
-	public function withFallback(mixed $fallback): self {
-		return new self($this->map, $fallback);
 	}
 
 }

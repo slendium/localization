@@ -77,17 +77,6 @@ final class ImmutableLocalizableTest extends TestCase {
 		$this->assertSame(2, $iterations);
 	}
 
-	#[Test]
-	public function withFallback_shouldCreateNewLocalizableWithGivenFallback(): void {
-		$sut = new ImmutableLocalizable([ ]);
-
-		$result = $sut->withFallback(1);
-
-		$this->assertNull($sut->fallback);
-		$this->assertSame(1, $result->fallback);
-		$this->assertNotSame($sut, $result);
-	}
-
 	/** @return iterable<Locale, mixed> */
 	private function createLocaleIterable(Locale $loc1, mixed $val1, Locale $loc2, mixed $val2): iterable {
 		yield $loc1 => $val1;

@@ -78,22 +78,6 @@ final class LazyLocalizableTest extends TestCase {
 	}
 
 	#[Test]
-	public function withFallback_shouldNotTriggerIteration(): void {
-		$called = 0;
-		$sut = new LazyLocalizable((function () use (&$called) {
-			$called += 1;
-			yield new Locale('fy') => 1;
-		})());
-
-		$result = $sut->withFallback(2);
-
-		$this->assertSame(0, $called);
-		$this->assertNull($sut->fallback);
-		$this->assertSame(2, $result->fallback);
-		$this->assertNotSame($sut, $result);
-	}
-
-	#[Test]
 	public function offsetExists_shouldTriggerIteration(): void {
 		// Arrange
 		$called = 0;

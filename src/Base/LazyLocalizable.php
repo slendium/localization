@@ -51,22 +51,16 @@ final class LazyLocalizable implements Localizable {
 	 * @since 1.0
 	 * @param iterable<Locale,T> $values
 	 */
-	public function __construct(
-
-		iterable $values,
-
-		/** @override */
-		public readonly mixed $fallback = null,
-
-	) {
+	public function __construct(iterable $values) {
 		$this->values = $values;
 	}
 
 	#[Override]
 	public function offsetExists(mixed $offset): bool {
 		if ($offset instanceof Locale) {
-			$offset = [ $offset ];
+			return isset($this->map[$offset]);
 		}
+
 		foreach ($offset as $locale) {
 			if (isset($this->map[$locale])) {
 				return true;
@@ -78,8 +72,11 @@ final class LazyLocalizable implements Localizable {
 	#[Override]
 	public function offsetGet(mixed $offset): mixed {
 		if ($offset instanceof Locale) {
-			$offset = [ $offset ];
+			return isset($this->map[$offset])
+				? $this->map[$offset]
+				: null;
 		}
+
 		foreach ($offset as $locale) {
 			if (isset($this->map[$locale])) {
 				return $this->map[$locale];
@@ -90,23 +87,17 @@ final class LazyLocalizable implements Localizable {
 
 	#[Override]
 	public function offsetSet(mixed $offset, mixed $value): void {
-		throw new LogicException('Cannot modify a lazy localizable');
+		throw new LogicException('Unexpected attempt to modify a lazy localizable');
 	}
 
 	#[Override]
 	public function offsetUnset(mixed $offset): void {
-		throw new LogicException('Cannot modify a lazy localizable');
+		throw new LogicException('Unexpected attempt to modify a lazy localizable');
 	}
 
 	#[Override]
 	public function getIterator(): Traversable {
 		yield from $this->map;
-	}
-
-	/** @return self<T> */
-	#[Override]
-	public function withFallback(mixed $fallback): self {
-		return new self($this->getIterator(), $fallback);
 	}
 
 	/** @return LocaleMap<T> */
