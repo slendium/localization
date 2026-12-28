@@ -1,13 +1,13 @@
 <?php
 
-namespace Slendium\LocalizationTests\Base;
+namespace Slendium\LocalizationTests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use Slendium\Localization\Base\Locale;
+use Slendium\Localization\Locale;
 use Slendium\LocalizationTests\StringableObject;
 
 /**
@@ -18,9 +18,34 @@ use Slendium\LocalizationTests\StringableObject;
 #[CoversClass(Locale::class)]
 final class LocaleTest extends TestCase {
 
+	public static function parseSuccessCases(): iterable { // @phpstan-ignore missingType.iterableValue
+		$cases = [
+			'en' => new Locale('en'),
+			'fy_NL' => new Locale('fy', 'NL'),
+			'sr_Cyrl_RS' => new Locale('sr', 'RS', 'Cyrl'),
+			'sl_rozaj_biske' => new Locale('sl', null, null, [ 'ROZAJ', 'BISKE' ]),
+		];
+
+		foreach ($cases as $case => $result) {
+			yield [ $case, $result ];
+			yield [ \str_replace('_', '-', $case), $result ];
+		}
+	}
+
+	#[Test, DataProvider('parseSuccessCases')]
+	public function parse_shouldProduceExpectedResult_whenInputValid(string $input, Locale $expectedResult): void {
+		$result = Locale::parse($input);
+
+		$this->assertNotNull($result);
+		$this->assertSame($result->language, $expectedResult->language);
+		$this->assertSame($result->region, $expectedResult->region);
+		$this->assertSame($result->script, $expectedResult->script);
+		$this->assertEqualsCanonicalizing($result->variants, $expectedResult->variants);
+	}
+
 	#[Test]
 	public function fromMixed_shouldReturnSameInstance(): void {
-		$locale = Locale::defaultLocale();
+		$locale = new Locale('en');
 
 		$result = Locale::fromMixed($locale);
 
@@ -58,6 +83,13 @@ final class LocaleTest extends TestCase {
 		$result = Locale::fromMixed('_US');
 
 		$this->assertNull($result);
+	}
+
+	#[Test]
+	public function default_shouldNotThrow(): void {
+		$this->expectNotToPerformAssertions();
+
+		(void)Locale::default();
 	}
 
 }

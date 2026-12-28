@@ -10,8 +10,8 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Localization\Base\ImmutableLocalizable;
-use Slendium\Localization\Base\Locale;
-use Slendium\Localization\Base\LocaleList;
+use Slendium\Localization\Locale;
+use Slendium\Localization\LocaleList;
 
 /**
  * @internal

@@ -1,13 +1,14 @@
 <?php
 
-namespace Slendium\LocalizationTests\Base;
+namespace Slendium\LocalizationTests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use Slendium\Localization\Base\LocaleList;
+use Slendium\Localization\Locale;
+use Slendium\Localization\LocaleList;
 
 /**
  * @internal
@@ -26,16 +27,12 @@ final class LocaleListTest extends TestCase {
 	}
 
 	/** @param list<string> $expected */
-	#[DataProvider('getAcceptLanguageCases')]
-	public function test_fromHttpAcceptLanguage(string $accept, array $expected): void {
-		// Arrange
-		$sut = LocaleList::fromHttpAcceptLanguage($accept);
+	#[Test, DataProvider('getAcceptLanguageCases')]
+	public function fromHttpAcceptLanguage_shouldProduceExpectedResult(string $accept, array $expected): void {
+		$result = LocaleList::fromHttpAcceptLanguage($accept)
+			|> \iterator_to_array(?, preserve_keys: false)
+			|> \array_map(\strval(?), ?);
 
-		// Act
-		$result = \iterator_to_array($sut, preserve_keys: false)
-			|> \array_map(\strval(...), ?);
-
-		// Assert
 		$this->assertSame($expected, $result);
 	}
 

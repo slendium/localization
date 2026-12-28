@@ -6,7 +6,7 @@ use Iterator;
 use LogicException;
 use Override;
 
-use Slendium\Localization\Locale as ILocale;
+use Slendium\Localization\Locale;
 use Slendium\Localization\LocaleList;
 use Slendium\Localization\Localizable;
 
@@ -47,7 +47,7 @@ final class ImmutableLocalizable implements Localizable {
 
 	/**
 	 * @since 1.0
-	 * @param iterable<ILocale,T> $values
+	 * @param iterable<Locale,T> $values
 	 */
 	public function __construct(iterable $values) {
 		$this->map = new LocaleMap($values);
@@ -55,7 +55,7 @@ final class ImmutableLocalizable implements Localizable {
 
 	#[Override]
 	public function offsetExists(mixed $offset): bool {
-		if ($offset instanceof ILocale) {
+		if ($offset instanceof Locale) {
 			return isset($this->map[$offset]);
 		}
 
@@ -69,7 +69,7 @@ final class ImmutableLocalizable implements Localizable {
 
 	#[Override]
 	public function offsetGet(mixed $offset): mixed {
-		if ($offset instanceof ILocale) {
+		if ($offset instanceof Locale) {
 			return isset($this->map[$offset])
 				? $this->map[$offset]
 				: null;
