@@ -1,6 +1,6 @@
 <?php
 
-namespace Slendium\LocalizationTests;
+namespace Slendium\LocalizationTests\Unit;
 
 use Throwable;
 
@@ -9,9 +9,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use Slendium\Localization\Base\ImmutableLocalizable;
 use Slendium\Localization\Locale;
 use Slendium\Localization\LocaleList;
+use Slendium\Localization\Localizables\ImmutableLocalizable;
 
 /**
  * @internal
@@ -22,7 +22,7 @@ use Slendium\Localization\LocaleList;
 final class ImmutableLocalizableTest extends TestCase {
 
 	public static function getOffsetCases(): iterable { // @phpstan-ignore missingType.iterableValue
-		$sut = ImmutableLocalizable::fromMap([ 'nl' => 1 ]);
+		$sut = ImmutableLocalizable::fromStringMap([ 'nl' => 1 ]);
 		yield [ $sut, new Locale('nl'), 1 ];
 		yield [ $sut, new Locale('en'), null ];
 		yield [ $sut, new LocaleList([ new Locale('en'), new Locale('nl') ]), 1 ];
@@ -43,7 +43,7 @@ final class ImmutableLocalizableTest extends TestCase {
 
 	#[Test]
 	public function offsetSet_shouldThrow(): void {
-		$sut = ImmutableLocalizable::fromMap([ 'nl' => 3 ]);
+		$sut = ImmutableLocalizable::fromStringMap([ 'nl' => 3 ]);
 
 		$this->expectException(Throwable::class);
 
@@ -52,7 +52,7 @@ final class ImmutableLocalizableTest extends TestCase {
 
 	#[Test]
 	public function offsetUnset_shouldThrow(): void {
-		$sut = ImmutableLocalizable::fromMap([ 'nl' => 3 ]);
+		$sut = ImmutableLocalizable::fromStringMap([ 'nl' => 3 ]);
 
 		$this->expectException(Throwable::class);
 
@@ -64,7 +64,7 @@ final class ImmutableLocalizableTest extends TestCase {
 		// Arrange
 		$locale1 = new Locale('nl');
 		$locale2 = new Locale('en');
-		$sut = new ImmutableLocalizable($this->createLocaleIterable($locale1, 1, $locale2, 2));
+		$sut = ImmutableLocalizable::fromLocaleMap($this->createLocaleIterable($locale1, 1, $locale2, 2));
 
 		// Act
 		$iterations = 0;

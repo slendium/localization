@@ -1,6 +1,6 @@
 <?php
 
-namespace Slendium\Localization\Base;
+namespace Slendium\Localization\Common;
 
 use ArrayAccess;
 use IteratorAggregate;

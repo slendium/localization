@@ -1,57 +1,53 @@
 <?php
 
-namespace Slendium\Localization\Base;
+namespace Slendium\Localization\Localizables;
 
-use Iterator;
 use LogicException;
 use Override;
+use Traversable;
 
+use Slendium\Localization\Common\LocaleMap;
 use Slendium\Localization\Locale;
 use Slendium\Localization\LocaleList;
 use Slendium\Localization\Localizable;
 
 /**
  * @since 1.0
- * @template T
- * @implements Localizable<T>
+ * @template TValue
+ * @implements Localizable<TValue>
  * @author C. Fahner
  * @copyright Slendium 2025-2026
  */
 final class ImmutableLocalizable implements Localizable {
 
-	/** @var LocaleMap<T> */
-	private readonly LocaleMap $map;
-
 	/**
+	 * Converts the given iterable to a localizable, skipping keys that can't be parsed as a locale.
+	 *
 	 * @since 1.0
-	 * @template TIn
-	 * @param iterable<non-empty-string,TIn> $map
-	 * @return self<TIn>
+	 * @template T
+	 * @param iterable<non-empty-string, T> $map
+	 * @return self<T>
 	 */
-	public static function fromMap(iterable $map): self {
-		return new self(self::generateLocaleIterable($map));
-	}
-
-	/**
-	 * @template TIn
-	 * @param iterable<non-empty-string,TIn> $iterable
-	 * @return iterable<Locale,TIn>
-	 */
-	private static function generateLocaleIterable(iterable $iterable): iterable {
-		foreach ($iterable as $locale => $value) {
-			if (($locale = Locale::parse($locale)) !== null) {
-				yield $locale => $value;
-			}
-		}
+	public static function fromStringMap(iterable $map): self {
+		return self::fromLocaleMap(self::generateLocaleMappedValues($map));
 	}
 
 	/**
 	 * @since 1.0
-	 * @param iterable<Locale,T> $values
+	 * @template T
+	 * @param iterable<Locale, T> $map
+	 * @return self<T>
 	 */
-	public function __construct(iterable $values) {
-		$this->map = new LocaleMap($values);
+	public static function fromLocaleMap(iterable $map): self {
+		return new self(new LocaleMap($map));
 	}
+
+	private function __construct(
+
+		/** @var LocaleMap<TValue> */
+		private readonly LocaleMap $map,
+
+	) { }
 
 	#[Override]
 	public function offsetExists(mixed $offset): bool {
@@ -94,8 +90,23 @@ final class ImmutableLocalizable implements Localizable {
 	}
 
 	#[Override]
-	public function getIterator(): Iterator {
+	public function getIterator(): Traversable {
 		yield from $this->map;
+	}
+
+	/**
+	 * @template T
+	 * @param iterable<non-empty-string, T> $iterable
+	 * @return iterable<Locale, T>
+	 */
+	private static function generateLocaleMappedValues(iterable $iterable): iterable {
+		foreach ($iterable as $locale => $value) {
+			$locale = Locale::parse($locale);
+
+			if ($locale !== null) {
+				yield $locale => $value;
+			}
+		}
 	}
 
 }

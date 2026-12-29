@@ -1,12 +1,13 @@
 <?php
 
-namespace Slendium\Localization\Base;
+namespace Slendium\Localization\Localizables;
 
 use Iterator;
 use LogicException;
 use Override;
 use Traversable;
 
+use Slendium\Localization\Common\LocaleMap;
 use Slendium\Localization\Locale;
 use Slendium\Localization\LocaleList;
 use Slendium\Localization\Localizable;
@@ -15,8 +16,8 @@ use Slendium\Localization\Localizable;
  * An immutable localizable object whose input is not iterated until a value is accessed from it.
  *
  * @since 1.0
- * @template T
- * @implements Localizable<T>
+ * @template TValue
+ * @implements Localizable<TValue>
  * @author C. Fahner
  * @copyright Slendium 2026
  */
@@ -31,25 +32,25 @@ final class LazyLocalizable implements Localizable {
 	 * For use with first class callable syntax, ie. `LazyLocalizable::create(...)`.
 	 *
 	 * @since 1.0
-	 * @template TCreate
-	 * @param iterable<Locale,TCreate> $values
-	 * @return Localizable<TCreate>
+	 * @template T
+	 * @param iterable<Locale,T> $values
+	 * @return Localizable<T>
 	 */
 	public static function create(iterable $values): Localizable {
 		return new self($values);
 	}
 
-	/** @var LocaleMap<T> */
+	/** @var LocaleMap<TValue> */
 	private LocaleMap $map {
 		get => $this->map ??= $this->init_map();
 	}
 
-	/** @var ?iterable<Locale,T> */
+	/** @var ?iterable<Locale, TValue> */
 	private ?iterable $values;
 
 	/**
 	 * @since 1.0
-	 * @param iterable<Locale,T> $values
+	 * @param iterable<Locale, TValue> $values
 	 */
 	public function __construct(iterable $values) {
 		$this->values = $values;
@@ -100,9 +101,10 @@ final class LazyLocalizable implements Localizable {
 		yield from $this->map;
 	}
 
-	/** @return LocaleMap<T> */
+	/** @return LocaleMap<TValue> */
 	private function init_map(): LocaleMap {
-		$map = new LocaleMap($this->values); // @phpstan-ignore argument.type (this->values is never NULL here)
+		// @phpstan-ignore argument.type (this->values is never NULL here)
+		$map = new LocaleMap($this->values);
 		$this->values = null;
 		return $map;
 	}

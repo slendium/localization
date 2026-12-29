@@ -1,6 +1,6 @@
 <?php
 
-namespace Slendium\LocalizationTests;
+namespace Slendium\LocalizationTests\Unit;
 
 use Throwable;
 
@@ -9,9 +9,9 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-use Slendium\Localization\Base\LazyLocalizable;
 use Slendium\Localization\Locale;
 use Slendium\Localization\LocaleList;
+use Slendium\Localization\Localizables\LazyLocalizable;
 
 /**
  * @internal
