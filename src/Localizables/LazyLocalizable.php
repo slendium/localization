@@ -4,6 +4,7 @@ namespace Slendium\Localization\Localizables;
 
 use Iterator;
 use LogicException;
+use NoDiscard;
 use Override;
 use Traversable;
 
@@ -36,6 +37,7 @@ final class LazyLocalizable implements Localizable {
 	 * @param iterable<Locale,T> $values
 	 * @return Localizable<T>
 	 */
+	#[NoDiscard]
 	public static function create(iterable $values): Localizable {
 		return new self($values);
 	}

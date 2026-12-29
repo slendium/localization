@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+use Slendium\Localization\Common\LocaleMap;
 use Slendium\Localization\Locale;
 use Slendium\Localization\LocaleList;
 use Slendium\Localization\Localizables\LazyLocalizable;
@@ -18,8 +19,16 @@ use Slendium\Localization\Localizables\LazyLocalizable;
  * @author C. Fahner
  * @copyright Slendium 2025-2026
  */
+#[CoversClass(LocaleMap::class)]
 #[CoversClass(LazyLocalizable::class)]
 final class LazyLocalizableTest extends TestCase {
+
+	#[Test]
+	public function create_shouldNotThrow(): void {
+		$this->expectNotToPerformAssertions();
+
+		(void)LazyLocalizable::create(self::createEmptyIterable());
+	}
 
 	public static function getOffsetCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		$sut = LazyLocalizable::create((function () { yield new Locale('nl') => 1; })());
@@ -47,7 +56,7 @@ final class LazyLocalizableTest extends TestCase {
 
 		$this->expectException(Throwable::class);
 
-		$sut[new Locale('fy')] = 1;
+		$sut->offsetSet(new Locale('fy'), 1);
 	}
 
 	#[Test]
@@ -56,7 +65,7 @@ final class LazyLocalizableTest extends TestCase {
 
 		$this->expectException(Throwable::class);
 
-		$sut[new Locale('fy')] = 1;
+		$sut->offsetUnset(new Locale('fy'));
 	}
 
 	#[Test]

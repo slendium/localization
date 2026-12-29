@@ -1,3 +1,4 @@
-/vendor/
+vendor/
 phpstan.txt
 .phpunit.result.cache
+coverage-report/

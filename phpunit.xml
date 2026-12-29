@@ -10,4 +10,9 @@
 			<directory>src</directory>
 		</include>
 	</source>
+	<coverage includeUncoveredFiles="true">
+		<report>
+			<html outputDirectory="coverage-report" lowUpperBound="50" highLowerBound="90"/>
+		</report>
+	</coverage>
 </phpunit>

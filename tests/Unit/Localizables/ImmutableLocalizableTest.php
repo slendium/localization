@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
+use Slendium\Localization\Common\LocaleMap;
 use Slendium\Localization\Locale;
 use Slendium\Localization\LocaleList;
 use Slendium\Localization\Localizables\ImmutableLocalizable;
@@ -18,6 +19,7 @@ use Slendium\Localization\Localizables\ImmutableLocalizable;
  * @author C. Fahner
  * @copyright Slendium 2025-2026
  */
+#[CoversClass(LocaleMap::class)]
 #[CoversClass(ImmutableLocalizable::class)]
 final class ImmutableLocalizableTest extends TestCase {
 
@@ -47,7 +49,7 @@ final class ImmutableLocalizableTest extends TestCase {
 
 		$this->expectException(Throwable::class);
 
-		$sut[new Locale('fy')] = 1;
+		$sut->offsetSet(new Locale('fy'), 1);
 	}
 
 	#[Test]
@@ -56,7 +58,7 @@ final class ImmutableLocalizableTest extends TestCase {
 
 		$this->expectException(Throwable::class);
 
-		$sut[new Locale('fy')] = 1;
+		$sut->offsetUnset(new Locale('nl'));
 	}
 
 	#[Test]

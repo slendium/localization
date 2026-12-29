@@ -9,7 +9,8 @@ use Stringable;
 /**
  * A semantic wrapper around RFC 4646 locale strings.
  *
- * The `__toString()`  method is equivalent to calling `\Locale::canonicalize()`.
+ * The `__toString()`  method is equivalent to calling `\Locale::canonicalize()`, except the variants
+ * will be sorted alphabetically.
  *
  * @see https://www.php.net/manual/en/class.locale.php			PHP reference for Locale.
  * @see https://www.php.net/manual/en/locale.canonicalize.php	PHP reference for Locale::canonicalize().
@@ -18,6 +19,14 @@ use Stringable;
  * @copyright Slendium 2025-2026
  */
 final readonly class Locale {
+
+	/**
+	 * The variants of the locale, if any.
+	 * @since 1.0
+	 * @see https://www.php.net/manual/en/locale.getallvariants.php
+	 * @var list<non-empty-string>
+	 */
+	public array $variants;
 
 	/** @since 1.0 */
 	#[NoDiscard]
@@ -69,7 +78,10 @@ final readonly class Locale {
 			?? new self('en');
 	}
 
-	/** @since 1.0 */
+	/**
+	 * @since 1.0
+	 * @param list<non-empty-string> $variants
+	 */
 	public function __construct(
 
 		/**
@@ -96,15 +108,12 @@ final readonly class Locale {
 		 */
 		public ?string $script = null,
 
-		/**
-		 * The variants of the locale, if any.
-		 * @since 1.0
-		 * @see https://www.php.net/manual/en/locale.getallvariants.php
-		 * @var list<non-empty-string>
-		 */
-		public array $variants = [ ],
+		array $variants = [ ],
 
-	) { }
+	) {
+		\sort($variants, \SORT_STRING);
+		$this->variants = $variants;
+	}
 
 	public function __toString(): string {
 		$subtags = [ 'language' => $this->language ];
@@ -117,8 +126,8 @@ final readonly class Locale {
 			$subtags['region'] = $this->region;
 		}
 
-		if (!empty($this->variants)) {
-			$subtags['variants'] = $this->variants;
+		foreach ($this->variants as $i => $variant) {
+			$subtags["variant$i"] = $variant;
 		}
 
 		return $subtags // @phpstan-ignore return.type (let it crash)

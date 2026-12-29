@@ -92,4 +92,18 @@ final class LocaleTest extends TestCase {
 		(void)Locale::default();
 	}
 
+	/** @return iterable<array{ 0: Locale, 1: string }> */
+	public static function toStringCases(): iterable {
+		yield [ new Locale('sl', 'IT', 'Latn', [ 'NEDIS', 'ROJAZ', '1901' ]), 'sl_Latn_IT_1901_NEDIS_ROJAZ' ];
+		yield [ new Locale('sl', 'SI', 'Latn', [ 'ROZAJ', 'BISKE' ]), 'sl_Latn_SI_BISKE_ROZAJ' ];
+		yield [ new Locale('sl', 'SI', 'Latn', [ 'BISKE', 'ROZAJ' ]), 'sl_Latn_SI_BISKE_ROZAJ' ];
+	}
+
+	#[Test, DataProvider('toStringCases')]
+	public function __toString_shouldProduceExpectedResult(Locale $sut, string $expectedResult): void {
+		$result = $sut->__toString();
+
+		$this->assertSame($expectedResult, $result);
+	}
+
 }
